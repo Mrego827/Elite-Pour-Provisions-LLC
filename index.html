@@ -443,11 +443,16 @@
       <h2 class="h-section">Contact<br>the Team</h2>
       <p class="mt-5">To check your date and start planning your bar, get in touch today. We’ll reply within one working day with availability and a suggested package for your event.</p>
       <ul class="mt-6 list-disc space-y-0.5 pl-9">
-        <li><a href="mailto:hello@theprivatepour.com" class="hover:underline active:opacity-70">hello@theprivatepour.com</a></li>
-        <li><a href="tel:+15105550142" class="hover:underline active:opacity-70">(510) 555-0142</a></li>
+        <li><a href="mailto:perfectpourbayarea@gmail.com" class="hover:underline active:opacity-70">perfectpourbayarea@gmail.com</a></li>
+        <li><a href="tel:+17575535350" class="hover:underline active:opacity-70">(757) 553-5350</a></li>
       </ul>
     </div>
-    <form id="quote-form" class="rounded-[30px] bg-white px-8 pb-16 pt-10 text-ink" novalidate>
+    <form id="quote-form" action="https://api.web3forms.com/submit" method="POST" class="rounded-[30px] bg-white px-8 pb-16 pt-10 text-ink" novalidate>
+      <!-- Web3Forms: messages go to the inbox this key was created for. The key is public by design. -->
+      <input type="hidden" name="access_key" value="1e70d778-0408-45e8-9756-0840aa222635">
+      <input type="hidden" name="subject" value="New enquiry from the Elite Pour &amp; Provisions website">
+      <input type="hidden" name="from_name" value="Elite Pour &amp; Provisions website">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="grid gap-[23px]">
         <label class="block"><span class="sr-only">Name</span><input required name="name" type="text" autocomplete="name" placeholder="Name" class="field h-[46px]"></label>
         <label class="block"><span class="sr-only">Email</span><input required name="email" type="email" autocomplete="email" placeholder="Email" class="field h-[46px]"></label>
@@ -487,7 +492,7 @@
         Elite Pour &amp; Provisions<br>Oakland, CA<br>Serving Northern California
       </address>
       <p class="mt-6">Mobile Bartending Oakland</p>
-      <p class="mt-6">Tel: <a href="tel:+15105550142" class="hover:underline active:opacity-70">(510) 555-0142</a></p>
+      <p class="mt-6">Tel: <a href="tel:+17575535350" class="hover:underline active:opacity-70">(757) 553-5350</a></p>
     </div>
     <div>
       <h2 class="text-[44px] leading-[.9]">Quick Links</h2>
@@ -555,18 +560,36 @@
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false); });
 
-  // Quote form (no backend yet): validate and confirm
+  // Quote form: validate, then send to Web3Forms (emails perfectpourbayarea@gmail.com)
   const form = document.getElementById('quote-form');
   const status = document.getElementById('form-status');
-  form.addEventListener('submit', (e) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.checkValidity()) {
       status.textContent = 'Add your name and a valid email so we can reply.';
       form.querySelector(':invalid').focus();
       return;
     }
-    status.textContent = 'Thanks — your enquiry is on its way. We’ll reply within one working day.';
-    form.reset();
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '.6';
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error(data.message || 'Send failed');
+      status.textContent = 'Thanks, your message is sent. We’ll reply within one working day.';
+      form.reset();
+    } catch (err) {
+      status.textContent = 'Your message didn’t send. Try again, or email perfectpourbayarea@gmail.com.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.style.opacity = '';
+    }
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
